@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Inventario</title>
+</head>
+<body>
+  <h2>Agregar Producto</h2>
+
+  <input id="sku" placeholder="SKU"><br>
+  <input id="nombre" placeholder="Nombre"><br>
+  <input id="categoria" placeholder="Categoría"><br>
+  <input id="tamano" placeholder="Tamaño"><br>
+  <input id="modelo" placeholder="Modelo"><br>
+  <input id="costo" placeholder="Costo"><br>
+  <input id="precio" placeholder="Precio"><br>
+  <input id="stock" placeholder="Stock"><br>
+  <input id="stockMin" placeholder="Stock mínimo"><br>
+  <input id="proveedor" placeholder="Proveedor"><br>
+
+  <button onclick="addProduct()">Guardar</button>
+
+  <hr>
+  <h2>Inventario Actual</h2>
+  <div id="lista"></div>
+
+<script>
+const API = "AQUI_PONES_TU_URL_DE_API";
+
+async function addProduct() {
+  const data = {
+    action: "addProduct",
+    sku: document.getElementById("sku").value,
+    nombre: document.getElementById("nombre").value,
+    categoria: document.getElementById("categoria").value,
+    tamaño: document.getElementById("tamano").value,
+    modelo: document.getElementById("modelo").value,
+    costo: document.getElementById("costo").value,
+    precio: document.getElementById("precio").value,
+    stock: Number(document.getElementById("stock").value),
+    stockMin: Number(document.getElementById("stockMin").value),
+    proveedor: document.getElementById("proveedor").value,
+  };
+
+  await fetch(API, {
+    method: "POST",
+    body: JSON.stringify(data)
+  });
+
+  alert("Producto guardado!");
+  loadInventory();
+}
+
+async function loadInventory() {
+  let res = await fetch(API);
+  let data = await res.json();
+
+  let html = "<table border='1'><tr>";
+  for (let key in data[0]) html += `<th>${key}</th>`;
+  html += "</tr>";
+
+  data.forEach(row => {
+    html += "<tr>";
+    for (let key in row) html += `<td>${row[key]}</td>`;
+    html += "</tr>";
+  });
+
+  html += "</table>";
+  document.getElementById("lista").innerHTML = html;
+}
+
+loadInventory();
+</script>
+
+</body>
+</html>
